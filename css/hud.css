@@ -1,0 +1,47 @@
+/* Jogo do Mago 2.0 — HUD v26.12.16
+   Visual-only: existing sprite bars, click handlers and minimap logic remain intact. */
+.hud-health,.hud-mana,.hud-coin,.hud-help,.hud-map-toggle {
+  z-index: 20 !important;
+  box-sizing: content-box;
+  filter: drop-shadow(0 2px 0 #101a1c);
+}
+.hud-health,.hud-mana {
+  top: 12px !important;
+  border: 2px solid #a17b4c;
+  border-radius: 6px;
+  background: #152a30;
+  box-shadow: 0 0 0 2px #0b171c, 0 4px 12px #0009;
+}
+.hud-health { left: 12px !important; right: auto !important; }
+.hud-mana { left: 120px !important; right: auto !important; }
+.hud-coin,.hud-help,.hud-map-toggle {
+  cursor: pointer;
+  border: 2px solid #a17b4c;
+  border-radius: 6px !important;
+  background-color: #1b302f;
+  box-shadow: 0 0 0 2px #0b171c, 0 4px 12px #0009;
+}
+.hud-coin { top: 12px !important; right: 12px !important; }
+.hud-help { top: 56px !important; right: 12px !important; }
+.hud-map-toggle { top: 100px !important; right: 12px !important; left: auto !important; }
+.hud-map-panel {
+  top: 146px !important;
+  right: 12px !important;
+  left: auto !important;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 160px);
+  border: 2px solid #a17b4c !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0 0 2px #0b171c, 0 8px 24px #000a;
+}
+.hud-coin:hover,.hud-help:hover,.hud-map-toggle:hover { filter: brightness(1.2); }
+.hud-coin:active,.hud-help:active,.hud-map-toggle:active { transform: translateY(1px); }
+@media (max-width: 480px) {
+  .hud-health,.hud-mana { top: 8px !important; }
+  .hud-health { left: 8px !important; }
+  .hud-mana { left: 8px !important; top: 50px !important; }
+  .hud-coin { top: 8px !important; right: 8px !important; }
+  .hud-help { top: 52px !important; right: 8px !important; }
+  .hud-map-toggle { top: 96px !important; right: 8px !important; }
+  .hud-map-panel { top: 140px !important; right: 8px !important; }
+}
