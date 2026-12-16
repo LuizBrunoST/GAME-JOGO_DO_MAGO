@@ -113,9 +113,11 @@ var init_canvas = function() {
 
 var main = function() {
     update_fps();
-    update();
-    clear();
-    draw();
+    if(!paused) {
+        update();
+        clear();
+        draw();
+    }
     requestAnimationFrame(main);
 };
 
@@ -127,7 +129,9 @@ var clear = function() {
 window.onload = function() {
     init_fps();
     init_canvas();
+    paused = true;
     setup();
+    GameShell.init();
     requestAnimationFrame(main);
 };
 
@@ -459,13 +463,8 @@ var set_health = function(value /* 0-8 */) {
 var update_stats = function() {
     set_mana(mana); set_health(health);
     if(health <= 0) {
-        level = 1, health = 8, mana = 8, coin_counter = 0;
-        coin_ref.innerHTML = 0;
-        update_stats();
-        toast.makeToast("Fim de Jogo", 1000);
-        setTimeout(function() {
-            load_level(level);
-        },50);
+        health = 0;
+        GameShell.defeat();
     }
 };
 
@@ -862,7 +861,7 @@ function Mage(scale) {
     var self = this;
     
     this.draw = function(x,y) {
-        if(level !== 1 || !draw_mage_v2(this,x,y))
+        if(!draw_mage_v2(this,x,y))
             this.blit(x-this.size/2,y-this.size/2,this.mirror);
     };
     
@@ -950,6 +949,7 @@ function Mage(scale) {
     this.shoot = function(cooldown) {
         if(!this.shot && mana > 0 && !paused) {
             mana--; update_stats();
+            GameShell.sound('shoot');
             this.shot = true;   
             var a = this;
             var reload = function() {
@@ -998,14 +998,14 @@ function draw_fantasy_enemy(enemy,x,y) {
     return true;
 }
 
-function Enemy(x,y) {
+function Enemy(x,y,species) {
     Sprite.call(this);
     this.size = 24;
     this.pos = {x:(x+0.5)*map.tile_size+(map.tile_size-this.size)/2,
                 y:(y+0.5)*map.tile_size+(map.tile_size-this.size)/2};
     
     this.mirror = false;
-    var color = Math.floor(4*Math.random());
+    var color = species === undefined ? Math.floor(4*Math.random()) : species;
     this.species = color;
     
     this.create = function() {
@@ -1221,10 +1221,8 @@ function Map() {
     };
     this.draw = function() {
         if(level === 1) draw_forest_background(this.offset.x);
+        else draw_expedition_background(level,this.offset.x);
         /* background image */
-        if(this.background_img && level !== 1 && this.background_img.complete && this.background_img.naturalWidth)
-            ctx.drawImage(this.background_img,
-            this.offset.x-window.innerWidth/2-50, this.offset.y-window.innerHeight/3);
         
         /* static background */
         ctx.drawImage(this.img, this.offset.x, this.offset.y);
@@ -1242,6 +1240,17 @@ function Map() {
                 var tile_id = this.data.background[y][x];
                 if(this.enemy_tile == tile_id) tile_id = 0;
                 // Forest terrain only; interactive tile IDs keep their legacy appearance.
+                if(level > 1 && tile_id == 2) {
+                    draw_expedition_gate(x*this.tile_size+this.offset.x,
+                                         y*this.tile_size+this.offset.y);
+                    continue;
+                }
+                if(level > 1 && tile_id == 1) {
+                    var above = y > 0 ? this.data.background[y-1][x] : "0";
+                    draw_expedition_brick(x*this.tile_size+this.offset.x,
+                        y*this.tile_size+this.offset.y, above != 1, Number(x)+Number(y));
+                    continue;
+                }
                 if(level === 1 && tile_id == 1) {
                     var above = y > 0 ? this.data.background[y-1][x] : "0";
                     var exposed = above != 1;
@@ -1322,7 +1331,7 @@ function Map() {
 /* <Minimap class> */
 
 var minimap_colors = {
-    0:"rgba(0,0,0,0)", 1:"#fff",
+    0:"rgba(0,0,0,0)", 1:"#718780",
     enemy: "#f00", coin: "#ff0",
     bullet: "#f0f", 3: "#0f0",
     2: "#0f0", mage: "#0f0",
@@ -1354,6 +1363,10 @@ function Minimap(map, colors) {
     mini.classList.add("hud-map-toggle");
     mini.setAttribute("title", "Abrir ou fechar minimapa");
     mini.setAttribute("role", "button");
+    mini.tabIndex = 0;
+    mini.addEventListener("keydown", function(e) {
+        if(e.key === "Enter" || e.key === " ") { e.preventDefault(); mini.click(); }
+    });
     
     var canvas = document.createElement("canvas");
     var ctx = canvas.getContext("2d");
@@ -1377,17 +1390,10 @@ function Minimap(map, colors) {
         self.reposition();
     });
     
-    this.reposition = function() { 
-        var f = tile_size / self.map.tile_size;
-        self.offset.x = -mage.pos.x*f+width/2;
-        self.offset.y = -mage.pos.y*f+height/2;
-        start_offset.x = self.offset.x;
-        start_offset.y = self.offset.y; 
+    this.reposition = function() {
+        // The overview stays fitted. Touch panning and zoom can inspect details.
     };
-    
-    
-    
-    
+
     var drag = false,
         map_translate = false,
         map_zoom = false,
@@ -1400,6 +1406,7 @@ function Minimap(map, colors) {
         if(e.target === mini) {
             drag = true;
         } else if(e.target === canvas) {
+            start_offset.x = self.offset.x; start_offset.y = self.offset.y;
             if(e.targetTouches.length === 1) {
                 map_translate = true;
                 map_pivot = {
@@ -1433,8 +1440,12 @@ function Minimap(map, colors) {
             y = e.targetTouches[0].clientY;
         if(drag && e.target === mini) {
             var tx = x-16, ty = y-16;
-            mini.style.left = tx+"px"; mini.style.top = ty+"px";
-            canvas.style.left = tx-width+32+"px"; canvas.style.top = ty+"px";
+            mini.style.setProperty("left",tx+"px","important");
+            mini.style.setProperty("top",ty+"px","important");
+            mini.style.setProperty("right","auto","important");
+            canvas.style.setProperty("left",Math.max(0,tx-width+32)+"px","important");
+            canvas.style.setProperty("top",ty+"px","important");
+            canvas.style.setProperty("right","auto","important");
         } else if(map_translate) {
             x = e.targetTouches[0].clientX,
             y = e.targetTouches[0].clientY;
@@ -1448,7 +1459,8 @@ function Minimap(map, colors) {
             var x2 = e.targetTouches[1].clientX,
                 y2 = e.targetTouches[1].clientY;
             var l = Math.sqrt(Math.pow(y2-y,2)+Math.pow(x2-x,2));
-            var f = l / map_pivot.l;
+            if(!map_pivot.l) return;
+            var f = Math.max(0.5,Math.min(8,l / map_pivot.l));
             tile_size = f*start_size;
             self.offset.x = start_offset.x-((f-1)*(map_pivot.x-start_offset.x));
             self.offset.y = start_offset.y-((f-1)*(map_pivot.y-start_offset.y));
@@ -1482,6 +1494,14 @@ function Minimap(map, colors) {
     this.create = function() {
         var h = self.map.tile_size*self.map.data.background.length;
         var w = self.map.tile_size*self.map.data.background[0].length;
+        tile_size = Math.min(width/self.map.data.background[0].length,
+                             height/self.map.data.background.length);
+        start_size = tile_size;
+        var f = tile_size/self.map.tile_size;
+        self.offset.x = (width-w*f)/2;
+        self.offset.y = (height-h*f)/2;
+        start_offset.x = self.offset.x;
+        start_offset.y = self.offset.y;
         img_width = w, img_height = h;
         canvas.width = w; canvas.height = h;
         canvas.style.width = w+"px";
@@ -1524,7 +1544,8 @@ function Minimap(map, colors) {
             }
         } */
         
-        ctx.drawImage(img, 0, 0, f*img_width, f*img_height);
+        if(img.complete && img.naturalWidth)
+            ctx.drawImage(img, 0, 0, f*img_width, f*img_height);
         
         
         for(var i in self.map.data.foreground) {
@@ -2014,13 +2035,14 @@ var spawn_enemies = function(v) {
         
         
         for(var i in indices) {
-            enemies.push(new Enemy(indices[i][0], indices[i][1]));
+            enemies.push(new Enemy(indices[i][0], indices[i][1], level > 1 ? Number(i)%4 : undefined));
         }
         
     }
 };
 
 var spawn_coins = function(k) {
+    if(level > 1) return spawn_expedition_coins(k);
     for(var j = 0; j < k; j++) {
         var x, y, i = 0;
         do {
@@ -2254,6 +2276,7 @@ var handle_mage_coins_collisions = function() {
         var coin_pos = [coins[i].pos.x, coins[i].pos.y];
         if(coin_pos[0] === mage_pos[0] && coin_pos[1] === mage_pos[1]) {
             coin_ref.text = ++coin_counter;
+            GameShell.sound('coin');
             delete map.data.foreground[coins[i].id];
             delete coins[i].interval;
             delete coins[i];
@@ -2294,6 +2317,7 @@ var handle_bullet_collision = function() {
         for(var j in coins) {
             if(coins[j].pos.x === ix && coins[j].pos.y === iy) {
                 coin_ref.text = ++coin_counter;
+            GameShell.sound('coin');
                 delete map.data.foreground[coins[j].id];
                 delete coins[j].interval;
                 delete coins[j];
@@ -2497,7 +2521,7 @@ var init_map = function(map) {
            [0,3,3,0,0,3,3,0],
            [0,0,0,0,0,0,0,0],
            [3,3,3,3,3,3,3,3]], function() {
-               load_level(level+1);
+               GameShell.advance();
            }],
 
          [[[3,3,3,3,3,3,3,3],
@@ -2508,12 +2532,7 @@ var init_map = function(map) {
            [0,3,3,0,0,3,3,0],
            [0,0,0,0,0,0,0,0],
            [3,3,3,3,3,3,3,3]], function() {
-               var l = level;
-               load_level(level-1);
-               if(l === level+1) {
-                    mage.pos.x = (data.levels[level-1].end.x+0.5)*map.tile_size;
-                    mage.pos.y = (data.levels[level-1].end.y+0.5)*map.tile_size;
-                }
+               if(level > 1) GameShell.previous();
            }],
 
         [[[9]], function() {
@@ -2569,11 +2588,9 @@ var init_map = function(map) {
 var level = 1;
 var load_level = function(id) {
     var lvl = data.levels[id-1];
-    if(lvl && (coin_counter >= lvl.cost || lvl.unlocked)) {
-        if(!lvl.unlocked) coin_counter -= lvl.cost;
-        lvl.unlocked = true;
+    if(lvl && GameShell.canEnter(id)) {
         coin_ref.text = coin_counter;
-        
+
         map.data.background = lvl.map; level = id;
         map.offset = {x:0, y:0};
         map.create();
@@ -2581,6 +2598,7 @@ var load_level = function(id) {
         
         mage.pos.x = (lvl.start.x+0.5)*map.tile_size;
         mage.pos.y = (lvl.start.y+0.5)*map.tile_size;
+        if(minimap) minimap.reposition();
              
         delete_all_coins();
         delete_all_enemies();
@@ -2591,12 +2609,10 @@ var load_level = function(id) {
         
         mage.invincible = true;
         setTimeout(function() {mage.invincible = false;}, 1000);
-    } else if(lvl){
-        toast.makeToast("Você precisa "+lvl.cost
-        +" moedas para entrar no nível "+id+"!");
     } else {
-        toast.makeToast("Level "+id+" ainda não existe");
+        return false;
     }
+    return true;
 };
 
 

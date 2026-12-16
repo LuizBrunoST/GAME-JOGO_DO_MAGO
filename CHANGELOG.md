@@ -2,6 +2,15 @@
 
 Todas as alterações verificadas devem ser registradas aqui por versão. Padrão: vAA.MM.DD; usar sufixo .N para revisões no mesmo dia.
 
+## [v26.12.16.3] — Expedições e progresso
+
+- Adicionados menu inicial, seleção de fases, pausa, configurações e créditos.
+- Implementados checkpoints locais versionados e validados, com confirmação de novo jogo.
+- Adicionadas três fases com cenários próprios e portais de progressão.
+- Minimapa ajustado para enquadrar o mapa inteiro, atualizar marcadores e limitar o zoom.
+- Mago e criaturas preservados nas novas fases. Documentado o formato em `docs/SAVE_FORMAT.md`.
+- Verificadas transições com posição de teste no Chrome e executados testes automatizados.
+
 ## [v26.12.16.2] — Inimigos em pixel art
 
 - Criadas quatro criaturas originais em RGBA, com quadros de repouso e patrulha.

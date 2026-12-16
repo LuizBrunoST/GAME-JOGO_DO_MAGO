@@ -43,3 +43,15 @@
 - [x] Executar testes automatizados de renderização, espelhamento, fallback, contato e derrota por projétil.
 - [x] Conferir a galeria do mago no Chrome.
 - [ ] Homologar partida completa e transições de fase.
+
+
+## Expedições v26.12.16.3
+- [x] Auditar minimapa e formato das fases.
+- [x] Implementar menu, pausa, configurações e seleção.
+- [x] Criar três fases com entradas, portais e inimigos.
+- [x] Validar persistência, dados inválidos e desbloqueios em testes automatizados.
+- [x] Conferir menu, confirmação, recarga e continuação no Chrome.
+- [x] Conferir as três transições com posicionamento de teste e minimapa aberto.
+- [x] Conferir derrota no navegador e testes automatizados de combate e sprites.
+- [ ] Homologar uma partida completa sem posicionamento de teste.
+- [ ] Homologar controles e minimapa em dispositivo móvel real.
