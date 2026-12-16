@@ -1031,6 +1031,44 @@ Coin.prototype = Object.create(Sprite.prototype);
 
 
 
+/* <Pixel-art forest background: deterministic, no external assets> */
+function draw_forest_background(offsetX) {
+    var width = c.width, height = c.height;
+    var parallax = Math.floor(offsetX * 0.12);
+    ctx.save();
+    ctx.fillStyle = "#17283e";
+    ctx.fillRect(0, 0, width, height);
+    // Faraway mountains and tree crowns move more slowly than the foreground.
+    for (var layer = 0; layer < 3; layer++) {
+        var step = layer === 0 ? 144 : layer === 1 ? 112 : 80;
+        var shift = Math.floor(parallax * (layer + 1) / 3);
+        var colors = ["#243b50", "#244b4b", "#1c3c3b"];
+        ctx.fillStyle = colors[layer];
+        for (var x = -step * 2; x < width + step * 2; x += step) {
+            var px = x + ((shift % step) + step) % step - step;
+            var peak = Math.floor(height * (0.45 + layer * 0.09)) +
+                ((Math.abs(Math.floor((x + step * 8) / step)) * 37) % 54);
+            ctx.fillRect(px, peak, step, height - peak);
+            ctx.fillRect(px + step / 4, peak - 24, step / 2, 24);
+            ctx.fillRect(px + step * 3 / 8, peak - 40, step / 4, 16);
+        }
+    }
+    // Blocky foreground trees; the map's transparent tiles remain visible.
+    var treeStep = 176, treeShift = Math.floor(offsetX * 0.28);
+    for (var t = -treeStep * 2; t < width + treeStep * 2; t += treeStep) {
+        var tx = t + ((treeShift % treeStep) + treeStep) % treeStep - treeStep;
+        var ty = Math.floor(height * 0.72) + (Math.abs(t / treeStep) % 3) * 24;
+        ctx.fillStyle = "#142b32";
+        ctx.fillRect(tx + 36, ty - 92, 20, height - ty + 92);
+        ctx.fillStyle = "#205047";
+        ctx.fillRect(tx + 8, ty - 140, 76, 48);
+        ctx.fillRect(tx + 20, ty - 164, 52, 24);
+        ctx.fillStyle = "#2d6654";
+        ctx.fillRect(tx + 20, ty - 152, 40, 16);
+    }
+    ctx.restore();
+}
+
 /* <Map class> */
 
 
@@ -1058,8 +1096,9 @@ function Map() {
         c.style.width = W+"px"; c.style.height = H+"px";
     };
     this.draw = function() {
+        if(level === 1) draw_forest_background(this.offset.x);
         /* background image */
-        if(this.background_img)
+        if(this.background_img && level !== 1 && this.background_img.complete && this.background_img.naturalWidth)
             ctx.drawImage(this.background_img,
             this.offset.x-window.innerWidth/2-50, this.offset.y-window.innerHeight/3);
         
