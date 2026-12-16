@@ -45,3 +45,62 @@
   .hud-map-toggle { top: 96px !important; right: 8px !important; }
   .hud-map-panel { top: 140px !important; right: 8px !important; }
 }
+
+/* HUD fantasy icons — independent of the legacy mage sprite sheet. */
+.hud-coin,.hud-help,.hud-map-toggle {
+  background-image: none !important;
+  background-color: #261d27 !important;
+  border-color: #d4a65e !important;
+  color: #fff0c6 !important;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-coin::before,.hud-help::before,.hud-map-toggle::before {
+  display: block;
+  width: 32px;
+  height: 32px;
+  text-align: center;
+  line-height: 32px;
+  font-size: 24px;
+  font-family: "Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  filter: drop-shadow(0 2px 1px #0009);
+}
+.hud-coin::before { content: "🪙"; }
+.hud-help::before { content: "📖"; }
+.hud-map-toggle::before { content: "🗺️"; }
+.hud-coin {
+  overflow: visible !important;
+  font-size: 0 !important;
+}
+.hud-coin::after {
+  content: "LOJA";
+  position: absolute;
+  right: 40px;
+  top: 5px;
+  padding: 2px 7px;
+  border: 1px solid #9c7644;
+  border-radius: 4px;
+  background: #211d27;
+  color: #ffe6a6;
+  font: bold 11px/18px monospace;
+  white-space: nowrap;
+}
+.hud-health,.hud-mana { position: fixed !important; }
+.hud-health::before,.hud-mana::before {
+  position: absolute;
+  left: -2px;
+  top: 34px;
+  padding: 1px 6px;
+  border: 1px solid #b18a51;
+  border-radius: 3px;
+  background: #1a1c27;
+  color: #f5e8c8;
+  font: bold 10px/14px monospace;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+.hud-health::before { content: "❤️ VIDA"; }
+.hud-mana::before { content: "💎 MAGIA"; }
+@media (max-width: 480px) {
+  .hud-health::before,.hud-mana::before { display: none; }
+  .hud-coin::after { display: none; }
+}
