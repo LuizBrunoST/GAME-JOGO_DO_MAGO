@@ -5,6 +5,12 @@
 - [x] Criar ROADMAP.md, CHANGELOG.md e CHECKLIST.md.
 - [ ] Atualizar README com instalação, controles e versão.
 
+## HUD 2.0
+- [x] Adicionar estilo visual responsivo e integrar ao HTML.
+- [ ] Verificar legibilidade e sobreposição no desktop.
+- [ ] Verificar legibilidade e sobreposição no celular.
+- [ ] Testar cliques em loja, ajuda e minimapa.
+
 ## Auditoria v26.12.16
 - [ ] Verificar inicialização e carregamento de imagens.
 - [ ] Verificar loop de animação e pausa.
