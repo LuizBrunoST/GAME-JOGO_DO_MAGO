@@ -7,6 +7,11 @@ Todas as alterações verificadas devem ser registradas aqui por versão. Padrã
 - Branch de desenvolvimento `develop` para preservar a `master`.
 - Documentação inicial de roadmap, changelog e checklist.
 
+### HUD 2.0
+- Estilo responsivo para vida, mana, moedas, ajuda e minimapa em `css/hud.css`.
+- Molduras de fantasia, sombras e reposicionamento no celular, mantendo os sprites e eventos originais.
+- Pendente: validação visual e funcional em navegador desktop e mobile.
+
 ### Bricks
 - Blocos sólidos de ID 1 da primeira fase receberam terra, pedras, musgo e cobertura de grama quando expostos.
 - Renderização visual determinística, sem alterar IDs, colisões ou blocos especiais.
