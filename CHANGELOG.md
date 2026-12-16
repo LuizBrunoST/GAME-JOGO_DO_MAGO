@@ -7,6 +7,11 @@ Todas as alterações verificadas devem ser registradas aqui por versão. Padrã
 - Branch de desenvolvimento `develop` para preservar a `master`.
 - Documentação inicial de roadmap, changelog e checklist.
 
+### Mago 2.0
+- Visual procedural em Pixel Art para o mago na fase 1: manto roxo, barba, cajado e cristal azul.
+- Pequena variação de caminhada e efeito de conjuração, mantendo física e colisões originais.
+- Spritesheet completo e animações refinadas continuam pendentes; teste visual no navegador pendente.
+
 ### HUD 2.0
 - Estilo responsivo para vida, mana, moedas, ajuda e minimapa em `css/hud.css`.
 - Molduras de fantasia, sombras e reposicionamento no celular, mantendo os sprites e eventos originais.
