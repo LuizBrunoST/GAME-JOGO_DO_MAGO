@@ -5,6 +5,7 @@ Aventura 2D em Pixel Art, com história, exploração e progressão de fases. Pr
 
 ## v26.12.16 — Fundação (em andamento)
 - [x] Aplicar primeira camada de fundo Pixel Art à fase 1 sem alterar o mapa original (teste visual pendente).
+- [x] Aplicar bricks de terra e grama aos blocos sólidos da fase 1 (teste visual pendente).
 - [ ] Auditar carregamento, renderização, animações, controles e colisões.
 - [ ] Reproduzir o jogo original em navegador e registrar defeitos.
 - [ ] Corrigir defeitos críticos sem alterar a identidade do jogo.
