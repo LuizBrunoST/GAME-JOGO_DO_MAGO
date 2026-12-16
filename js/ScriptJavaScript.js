@@ -782,6 +782,63 @@ function Sprite() {
 
 
 
+/* Mage sprite sheet v2: independent image, legacy animation IDs preserved. */
+var mageV2Image = new Image();
+mageV2Image.src = "img/Folha de Sprites de Magos Pixel Art.png";
+var mageV2Frames = null;
+mageV2Image.onload = function() {
+    try {
+        var sheet = document.createElement("canvas");
+        sheet.width = mageV2Image.naturalWidth;
+        sheet.height = mageV2Image.naturalHeight;
+        var sc = sheet.getContext("2d", {willReadFrequently:true});
+        sc.drawImage(mageV2Image,0,0);
+        var frames = [];
+        // Artwork: 12 animation columns and 8 color rows.
+        var cw = sheet.width/12, rh = sheet.height*0.68/8;
+        for(var row=0;row<8;row++) {
+            var rowFrames=[];
+            for(var col=0;col<12;col++) {
+                var x=Math.round(col*cw), y=Math.round(row*rh);
+                var w=Math.round((col+1)*cw)-x, h=Math.round((row+1)*rh)-y;
+                var tile=document.createElement("canvas");
+                tile.width=w;tile.height=h;
+                var tc=tile.getContext("2d",{willReadFrequently:true});
+                tc.drawImage(sheet,x,y,w,h,0,0,w,h);
+                var pixels=tc.getImageData(0,0,w,h);
+                for(var i=0;i<pixels.data.length;i+=4) {
+                    var red=pixels.data[i],green=pixels.data[i+1],blue=pixels.data[i+2];
+                    // Remove black background without deleting colored costume details.
+                    if(red<13 && green<13 && blue<13) pixels.data[i+3]=0;
+                }
+                tc.putImageData(pixels,0,0);
+                rowFrames.push(tile);
+            }
+            frames.push(rowFrames);
+        }
+        mageV2Frames=frames;
+    } catch(e) { mageV2Frames=null; }
+};
+function draw_mage_v2(mage,x,y) {
+    if(!mageV2Frames || !mage.active_data) return false;
+    var d=mage.active_data;
+    // Original sprites are 64px cells, indexed from 1.
+    var originalCol=Math.floor(d[0]/64);
+    var originalRow=Math.floor(d[1]/64);
+    var row=Math.max(0,Math.min(7,originalRow));
+    var col=Math.max(0,Math.min(11,originalCol));
+    var tile=mageV2Frames[row][col];
+    if(!tile) return false;
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    var flip=!!mage.mirror !== !!d[6];
+    var dx=Math.round(x-16),dy=Math.round(y-20);
+    if(flip) { ctx.translate(dx+32,0);ctx.scale(-1,1);dx=0; }
+    ctx.drawImage(tile,dx,dy,32,40);
+    ctx.restore();
+    return true;
+}
+
 /* <Mage class> */
 
 var mage_bullets = [];
@@ -802,8 +859,8 @@ function Mage(scale) {
     var self = this;
     
     this.draw = function(x,y) {
-        this.blit(x-this.size/2,
-                  y-this.size/2, this.mirror);
+        if(level !== 1 || !draw_mage_v2(this,x,y))
+            this.blit(x-this.size/2,y-this.size/2,this.mirror);
     };
     
     var min = function(u, v) {
