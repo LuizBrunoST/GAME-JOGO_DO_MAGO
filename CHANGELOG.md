@@ -2,6 +2,14 @@
 
 Todas as alterações verificadas devem ser registradas aqui por versão. Padrão: vAA.MM.DD; usar sufixo .N para revisões no mesmo dia.
 
+## [v26.12.16.1] — Correção dos sprites
+
+- Substituído o recorte em grade por limites medidos na folha de 1254 × 1254.
+- Mapeadas as poses aos ciclos existentes, com escala proporcional, apoio estável e transparência.
+- Mantido o sprite legado como fallback quando a folha não estiver disponível.
+- Adicionada galeria de inspeção dos quadros e ciclos em `tests/mage-sprites.html`.
+- Inspecionadas poses, ciclos, espelhamento e movimento no Chrome local.
+
 ## [v26.12.16] — Em desenvolvimento
 ### Adicionado
 - Branch de desenvolvimento `develop` para preservar a `master`.

@@ -25,3 +25,11 @@
 - Não marcar teste sem executá-lo.
 - Preservar a master até homologação.
 - Registrar mudanças em CHANGELOG.md e atualizar a versão a cada entrega.
+
+
+## Sprites do mago v26.12.16.1
+- [x] Inspecionar a folha e medir os limites das poses.
+- [x] Preservar os ciclos e o fallback legado.
+- [x] Conferir quadros individuais, ciclos e espelhamento na galeria do Chrome.
+- [x] Testar caminhada, salto e ataque no jogo no Chrome.
+- [ ] Homologar uma partida completa, incluindo parede, queda rápida e transição de fase.

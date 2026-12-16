@@ -782,34 +782,34 @@ function Sprite() {
 
 
 
-/* Mage sprite sheet v2: independent image, legacy animation IDs preserved. */
+/* Mage sheet: measured bounds in the 1254 x 1254 source image.
+   Rows are color variants. The remaining sheet contains HUD and enemy art. */
 var mageV2Image = new Image();
-mageV2Image.src = "img/Folha de Sprites de Magos Pixel Art.png";
 var mageV2Frames = null;
+var mageSheetRows = [[1,88],[93,177],[182,268],[270,356],
+                     [359,445],[448,534],[537,624],[628,715]];
+var mageSheetColumns = [[1,82],[89,165],[167,240],[249,329],
+                        [329,405],[417,487],[496,580],[589,657],
+                        [667,734],[744,823],[825,922],[923,1049]];
+// Legacy pose IDs 1..11 correspond to these measured sheet poses.
+var magePoseColumns = [null,0,1,3,4,5,6,7,8,9,2,11];
 mageV2Image.onload = function() {
+    if(mageV2Image.naturalWidth !== 1254 || mageV2Image.naturalHeight !== 1254) return;
     try {
-        var sheet = document.createElement("canvas");
-        sheet.width = mageV2Image.naturalWidth;
-        sheet.height = mageV2Image.naturalHeight;
-        var sc = sheet.getContext("2d", {willReadFrequently:true});
-        sc.drawImage(mageV2Image,0,0);
         var frames = [];
-        // Artwork: 12 animation columns and 8 color rows.
-        var cw = sheet.width/12, rh = sheet.height*0.68/8;
-        for(var row=0;row<8;row++) {
-            var rowFrames=[];
-            for(var col=0;col<12;col++) {
-                var x=Math.round(col*cw), y=Math.round(row*rh);
-                var w=Math.round((col+1)*cw)-x, h=Math.round((row+1)*rh)-y;
+        for(var row=0;row<mageSheetRows.length;row++) {
+            var rowFrames = [];
+            for(var col=0;col<mageSheetColumns.length;col++) {
+                var boundsX=mageSheetColumns[col], boundsY=mageSheetRows[row];
+                var w=boundsX[1]-boundsX[0], h=boundsY[1]-boundsY[0];
                 var tile=document.createElement("canvas");
-                tile.width=w;tile.height=h;
-                var tc=tile.getContext("2d",{willReadFrequently:true});
-                tc.drawImage(sheet,x,y,w,h,0,0,w,h);
+                tile.width=w; tile.height=h;
+                var tc=tile.getContext("2d", {willReadFrequently:true});
+                tc.drawImage(mageV2Image,boundsX[0],boundsY[0],w,h,0,0,w,h);
                 var pixels=tc.getImageData(0,0,w,h);
                 for(var i=0;i<pixels.data.length;i+=4) {
-                    var red=pixels.data[i],green=pixels.data[i+1],blue=pixels.data[i+2];
-                    // Remove black background without deleting colored costume details.
-                    if(red<13 && green<13 && blue<13) pixels.data[i+3]=0;
+                    if(Math.max(pixels.data[i],pixels.data[i+1],pixels.data[i+2]) <= 22)
+                        pixels.data[i+3]=0;
                 }
                 tc.putImageData(pixels,0,0);
                 rowFrames.push(tile);
@@ -819,22 +819,25 @@ mageV2Image.onload = function() {
         mageV2Frames=frames;
     } catch(e) { mageV2Frames=null; }
 };
+mageV2Image.src = "img/Folha de Sprites de Magos Pixel Art.png";
+
 function draw_mage_v2(mage,x,y) {
     if(!mageV2Frames || !mage.active_data) return false;
     var d=mage.active_data;
-    // Original sprites are 64px cells, indexed from 1.
-    var originalCol=Math.floor(d[0]/64);
-    var originalRow=Math.floor(d[1]/64);
-    var row=Math.max(0,Math.min(7,originalRow));
-    var col=Math.max(0,Math.min(11,originalCol));
-    var tile=mageV2Frames[row][col];
-    if(!tile) return false;
+    var legacyIndex=Math.floor(d[1]/64)*16+Math.floor(d[0]/64)+1;
+    var pose=legacyIndex-add;
+    var col=magePoseColumns[pose];
+    if(col === undefined || col === null || !mageV2Frames[cid]) return false;
+    var tile=mageV2Frames[cid][col];
+    // Fixed source scale and baseline keep the body stable across poses.
+    // The last two columns include a wand/projectile to the right of the body.
+    var anchorX=col===10 ? 41 : col===11 ? 37 : tile.width/2;
+    var scale=0.4, left=-anchorX*scale, top=12-(tile.height-3)*scale;
     ctx.save();
     ctx.imageSmoothingEnabled=false;
-    var flip=!!mage.mirror !== !!d[6];
-    var dx=Math.round(x-16),dy=Math.round(y-20);
-    if(flip) { ctx.translate(dx+32,0);ctx.scale(-1,1);dx=0; }
-    ctx.drawImage(tile,dx,dy,32,40);
+    ctx.translate(Math.round(x),Math.round(y));
+    if(!!mage.mirror !== !!d[6]) ctx.scale(-1,1);
+    ctx.drawImage(tile,left,top,tile.width*scale,tile.height*scale);
     ctx.restore();
     return true;
 }

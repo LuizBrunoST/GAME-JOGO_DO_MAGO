@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<base href="../">
+<title>Validação dos sprites do mago</title>
+<style>
+body{background:#202630;color:#eee;font:16px system-ui;margin:24px} canvas{display:block;background:#303b49;max-width:100%;image-rendering:pixelated} button{margin:8px;padding:8px} section{margin:16px 0} 
+</style>
+<h1>Validação dos sprites do mago</h1>
+<p>Quadros individuais com linha de apoio e ciclos animados usando o recorte do jogo.</p>
+<button id="direction">Inverter direção</button><button id="pause">Pausar / continuar</button>
+<canvas id="frames" width="940" height="200"></canvas>
+<h2>Ciclos em movimento</h2>
+<canvas id="cycles" width="880" height="240"></canvas>
+<script src="js/ScriptJavaScript.js"></script>
+<script>
+var reverse=false, stopped=false, tick=0;
+document.getElementById('direction').onclick=()=>reverse=!reverse;
+document.getElementById('pause').onclick=()=>stopped=!stopped;
+window.onload=function(){
+  var a=document.getElementById('frames').getContext('2d');
+  var b=document.getElementById('cycles').getContext('2d');
+  function sprite(target,id,x,y,zoom){
+    ctx=target;
+    var d=data.tiles[add+Math.abs(id)];
+    if(id<0) d=d.concat(true);
+    target.save();target.translate(x,y);target.scale(zoom,zoom);
+    draw_mage_v2({active_data:d,mirror:reverse},0,0);
+    target.restore();
+  }
+  function render(){
+    if(!mageV2Frames){requestAnimationFrame(render);return;}
+    a.clearRect(0,0,940,200);b.clearRect(0,0,880,240);
+    for(var i=1;i<=11;i++){
+      var x=(i-1)*80+40;
+      a.fillStyle='#ddd';a.fillText('Pose '+i,x-22,18);
+      a.fillStyle='#718398';a.fillRect(x-34,145,68,1);
+      sprite(a,i,x,121,2);
+    }
+    var names=['Parado','Caminhada','Pulo','Queda','Queda rápida','Parede','Ataque'];
+    var cycles=[data.mage.idle,data.mage.walk,data.mage.jump,data.mage.fall,data.mage.fast_fall,data.mage.wall,data.mage.shoot];
+    cycles.forEach((cycle,i)=>{
+      var x=65+i*123;
+      b.fillStyle='#ddd';b.fillText(names[i],x-48,20);
+      b.fillStyle='#718398';b.fillRect(x-42,190,84,1);
+      var id=cycle[Math.floor(tick/150)%cycle.length];
+      sprite(b,id<0?- (Math.abs(id)-add):id-add,x,166,2);
+    });
+    if(!stopped)tick+=16;
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+};
+</script>
+</html>
