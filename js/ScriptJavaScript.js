@@ -782,35 +782,6 @@ function Sprite() {
 
 
 
-/* Mage 2.0: detailed pixel art drawn independently from the collision hitbox. */
-function draw_mage_fantasy(mage, cx, cy) {
-    var p=2, x=Math.round(cx)-16, y=Math.round(cy)-21;
-    var frame=mage.on_ground && Math.abs(mage.vel.x)>0.2 ? Math.floor(Date.now()/140)%2 : 0;
-    ctx.save();
-    if(mage.mirror) { ctx.translate(Math.round(cx)*2,0); ctx.scale(-1,1); }
-    function px(a,b,w,h,color) { ctx.fillStyle=color; ctx.fillRect(x+a*p,y+b*p,w*p,h*p); }
-    px(4,17+frame,4,2,"#30252c"); px(9,17-frame,4,2,"#30252c");
-    px(4,17+frame,3,1,"#a66d36"); px(10,17-frame,3,1,"#a66d36");
-    px(3,8,10,9,"#241936"); px(2,11,11,6,"#563178");
-    px(3,13,10,3,"#743e98"); px(3,16,10,1,"#c49a4c");
-    px(5,9,7,7,"#47236d"); px(6,9,4,7,"#7841a4");
-    px(8,10,1,6,"#d3a24f"); px(5,13,7,1,"#36252d");
-    px(8,13,2,1,"#e4b45a");
-    px(6,5,5,5,"#c58d63"); px(8,7,4,1,"#e4b18b");
-    px(7,7,1,1,"#24202a"); px(7,8,4,4,"#e6d9c5");
-    px(8,10,3,3,"#b7b1b8"); px(10,8,2,2,"#fff2e2");
-    px(5,2,7,3,"#4b2371"); px(6,1,5,2,"#6b3896");
-    px(8,0,2,2,"#7c46a4"); px(3,5,11,2,"#321b4c");
-    px(4,5,9,1,"#aa6bca"); px(6,4,6,1,"#d2a453");
-    px(mage.shot?11:10,10,3,2,"#7b429b");
-    px(12,11,2,2,"#e1a576");
-    px(14,5,1,13,"#593722"); px(14,7,1,8,"#b27a3c");
-    px(13,3,3,3,"#1656b1"); px(14,2,2,4,"#2faff2");
-    px(14,3,1,2,"#c4f8ff"); px(13,4,1,1,"#73dafa");
-    if(mage.shot) { px(15,3,1,1,"#d5ffff"); px(16,4,2,1,"#4fcfff"); }
-    ctx.restore();
-}
-
 /* <Mage class> */
 
 var mage_bullets = [];
@@ -831,8 +802,8 @@ function Mage(scale) {
     var self = this;
     
     this.draw = function(x,y) {
-        if(level === 1) draw_mage_fantasy(this, x, y);
-        else this.blit(x-this.size/2, y-this.size/2, this.mirror);
+        this.blit(x-this.size/2,
+                  y-this.size/2, this.mirror);
     };
     
     var min = function(u, v) {
