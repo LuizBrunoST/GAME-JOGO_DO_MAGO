@@ -449,7 +449,7 @@ var set_health = function(value /* 0-8 */) {
 
 var update_stats = function() {
     set_mana(mana); set_health(health);
-    if(health < 0) {
+    if(health <= 0) {
         level = 1, health = 8, mana = 8, coin_counter = 0;
         coin_ref.innerHTML = 0;
         update_stats();
