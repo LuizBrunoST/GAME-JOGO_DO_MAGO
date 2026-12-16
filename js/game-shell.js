@@ -2,7 +2,7 @@
 const GameShell=(function(){
   const P=GameProgress,R=GameRules;
   let storage,loaded,checkpoint,screen='menu',active=false,audio,root;
-  let warning='',lastBuy=0;
+  let warning='',lastBuy=0,manualOrigin='menu';
   try{storage=window.localStorage;}catch(e){storage=null;}
   loaded=P.read(storage);checkpoint=loaded.state;
   function persist(state=checkpoint,replace=false){
@@ -45,6 +45,8 @@ const GameShell=(function(){
     document.body.classList.add('shell-open');
     document.body.classList.toggle('reduce-motion',checkpoint.settings.reduceMotion);
     root.hidden=false;root.classList.toggle('shop-card',kind==='shop');
+    root.classList.toggle('manual-card',kind==='manual');
+    root.setAttribute('aria-label',kind==='manual'?'Manual do Jogador':kind==='shop'?'Loja do Mago':'Jogo do Mago');
     root.innerHTML='<div class="shell-card">'+html+'</div>';
     const first=root.querySelector('button:not(:disabled)');
     if(first) first.focus({preventScroll:true});
@@ -62,7 +64,7 @@ const GameShell=(function(){
       (notice?'<p role="status">'+notice+'</p>':'')+
       '<div class="shell-actions">'+btn('new','Novo jogo')+
       btn('continue','Continuar',['valid','migrated','recovered'].includes(loaded.status)?'':'disabled')+
-      btn('levels','Selecionar fase')+btn('settings','Configurações')+btn('credits','Créditos')+'</div>');
+      btn('levels','Selecionar fase')+btn('manual','Manual')+btn('settings','Configurações')+btn('credits','Créditos')+'</div>');
   }
   function confirmNew(){
     show('confirm','<h2>Iniciar novo jogo?</h2><p>O progresso e as melhorias salvos serão substituídos.</p>'+
@@ -124,7 +126,23 @@ const GameShell=(function(){
     if(!active) return;
     saveLive();
     show('pause','<h2>Partida pausada</h2>'+btn('resume','Continuar')+
-      btn('restart','Reiniciar fase')+btn('menu','Menu principal'));
+      btn('manual','Manual')+btn('restart','Reiniciar fase')+btn('menu','Menu principal'));
+  }
+  function openManual(){
+    if(!['menu','pause','game'].includes(screen)) return;
+    if(screen==='game'&&(!active||paused)) return;
+    manualOrigin=screen;
+    if(active) saveLive();
+    show('manual',GameManual.markup(data.levels));
+  }
+  function closeManual(){
+    if(manualOrigin==='game') {
+      resumeGame();questionmark.div.focus({preventScroll:true});
+    } else if(manualOrigin==='pause'){
+      pauseMenu();root.querySelector('[data-action="manual"]')?.focus();
+    } else {
+      menu();root.querySelector('[data-action="manual"]')?.focus();
+    }
   }
   function shop(){
     if(!active||screen!=='game'||paused) return;
@@ -196,11 +214,15 @@ const GameShell=(function(){
       if(recovered) warning='Posição inválida recuperada. A fase será iniciada no ponto seguro.';
     }
     root.addEventListener('click',e=>{
+      const tab=e.target.closest('[data-manual-tab]');
+      if(tab&&screen==='manual'){GameManual.select(root,tab.dataset.manualTab,data.levels,true);return;}
       const item=e.target.closest('[data-buy]');
       if(item){buy(item.dataset.buy);return;}
       const action=e.target.closest('[data-action]')?.dataset.action;
       if(!action) return;
       if(action==='menu') return menu();
+      if(action==='manual') return openManual();
+      if(action==='manual-back') return closeManual();
       if(action==='new'){
         if(loaded.status==='empty'){
           const latest=P.read(storage);
@@ -218,11 +240,20 @@ const GameShell=(function(){
       if(action==='restart') return restart();
     });
     document.getElementById('shell-pause').addEventListener('click',pauseMenu);
+    questionmark.div.tabIndex=0;
+    questionmark.div.setAttribute('aria-label','Abrir Manual do Jogador');
+    questionmark.div.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openManual();}
+    });
     window.addEventListener('keydown',e=>{
       if((e.key==='Escape'||e.key==='p'||e.key==='P')&&screen==='game'&&!paused){
         e.preventDefault();e.stopImmediatePropagation();pauseMenu();return;
       }
       if(screen!=='game'){
+        if(screen==='manual'&&e.target.closest?.('[data-manual-tab]')&&GameManual.navigate(root,e.key,data.levels)){
+          e.preventDefault();e.stopImmediatePropagation();return;
+        }
+        if(e.key==='Escape'&&screen==='manual'){e.preventDefault();closeManual();e.stopImmediatePropagation();return;}
         if(e.key==='Escape'&&screen==='pause') {e.preventDefault();resumeGame();}
         else if(e.key==='Escape'&&screen==='shop') {e.preventDefault();resumeGame();}
         else if(e.key==='Escape'&&!['menu','defeat','win'].includes(screen)) menu();
@@ -235,7 +266,7 @@ const GameShell=(function(){
     window.addEventListener('pagehide',()=>{if(active) saveLive();});
     menu();
   }
-  return {init,advance,previous:()=>{if(level>1) start(level-1);},defeat,pauseMenu,shop,
+  return {init,advance,previous:()=>{if(level>1) start(level-1);},defeat,pauseMenu,shop,openManual,
     sound,limits,saveLive,canEnter:id=>P.canEnter(checkpoint,id)};
 })();
 

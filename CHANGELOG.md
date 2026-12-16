@@ -2,6 +2,14 @@
 
 Todas as alterações verificadas devem ser registradas aqui por versão. Padrão: vAA.MM.DD; usar sufixo .N para revisões no mesmo dia.
 
+## [v26.12.16.5] — Manual do Jogador
+
+- Adicionado manual interativo em português aos menus inicial e de pausa e à ajuda do HUD.
+- Organizadas sete categorias com controles, interface, fases, criaturas, loja, salvamento e dicas.
+- Incluídas navegação por teclado, ilustrações dos inimigos e apresentação responsiva.
+- Preços e limites da loja são consultados nas regras do jogo.
+- Verificados no Chrome a pausa, o retorno aos menus e o layout móvel emulado.
+
 ## [v26.12.16.4] — Salvamento completo e Loja 2.0
 
 - Salvamento periódico e por eventos com posição, direção, recursos e entidades da fase.

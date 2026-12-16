@@ -77,3 +77,60 @@ body[data-stage="4"] #game-shell.shop-card .shell-card{background:#302034}
   .shop-card .shell-card button{padding:5px 9px;margin:3px}
   .shop-message{margin:4px 0}
 }
+
+/* Player guide */
+#game-shell.manual-card .shell-card{
+  width:min(850px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
+  display:flex;flex-direction:column;gap:12px;padding:18px;
+}
+.manual-card .shell-card h2{margin:0}
+.manual-layout{
+  display:grid;grid-template-columns:165px minmax(0,1fr);gap:12px;
+  min-height:0;text-align:left;
+}
+.manual-tabs{
+  display:flex;flex-direction:column;gap:5px;overflow:auto;
+  scrollbar-color:#b68a50 #211b2c;
+}
+.manual-tabs button{margin:0!important;text-align:left;font-size:14px;padding:8px 10px}
+.manual-tabs button[aria-selected="true"]{background:#65445b;border-color:#ffe19a;color:#fff4cf}
+.manual-panel{
+  min-height:120px;overflow:auto;overscroll-behavior:contain;
+  border:2px solid #79573d;background:#302439;padding:14px;
+  scrollbar-color:#b68a50 #211b2c;line-height:1.5;font-size:15px;
+}
+.manual-panel h3,.manual-panel h4{color:#ffdc8c;margin:0 0 8px}
+.manual-panel h4{margin-top:16px}
+.manual-panel p,.manual-panel ul,.manual-panel ol{margin:8px 0}
+.manual-panel ul,.manual-panel ol{padding-left:24px}
+.manual-panel li{margin:5px 0}
+.manual-panel kbd{
+  display:inline-block;background:#211b2c;border:1px solid #b68a50;
+  padding:1px 5px;box-shadow:0 2px #110f1d;font:inherit;font-weight:bold;
+}
+.manual-legend,.manual-creatures{display:grid;gap:8px}
+.manual-legend > div,.manual-creatures > div{
+  display:flex;align-items:center;gap:10px;border:1px solid #79573d;
+  padding:6px 10px;background:#261d30;
+}
+.manual-legend b{min-width:100px;color:#ffdc8c}
+.manual-creature{
+  display:block;flex:0 0 64px;width:64px;height:64px;
+  background-image:url('../img/enemies-fantasy.png');background-size:256px 256px;
+  background-position:-128px calc(var(--row) * -64px);image-rendering:pixelated;
+}
+.manual-creatures p{margin:0}
+.manual-card .shell-card > button{align-self:center;flex-shrink:0;margin:0}
+.manual-card .shell-card > h2{flex-shrink:0}
+@media(max-width:600px){
+  #game-shell.manual-card .shell-card{padding:12px;gap:8px}
+  .manual-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .manual-tabs{flex-direction:row;flex-wrap:wrap;padding:3px;overflow:visible}
+  .manual-tabs button{font-size:13px;padding:6px 8px;flex:1 0 auto;text-align:center}
+  .manual-panel{padding:10px;font-size:14px}
+  .manual-legend > div{align-items:flex-start;flex-direction:column;gap:2px}
+}
+@media(max-width:600px) and (max-height:480px){
+  .manual-tabs{flex-wrap:nowrap;overflow:auto;white-space:nowrap}
+  .manual-panel{min-height:80px}
+}

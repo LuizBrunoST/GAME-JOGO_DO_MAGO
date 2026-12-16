@@ -66,3 +66,12 @@
 - [x] Testar no Chrome derrota, reinício, quatro transições de conclusão e recuperação de saves.
 - [ ] Homologar uma partida completa sem posicionamento de teste.
 - [ ] Homologar controles e loja em dispositivo móvel real.
+
+## Manual do Jogador v26.12.16.5
+- [x] Auditar controles, HUD, fases, inimigos, loja e salvamento.
+- [x] Integrar as sete categorias aos menus e à ajuda do HUD.
+- [x] Implementar navegação por teclado, rolagem e layout responsivo.
+- [x] Testar conteúdo e preços com testes automatizados.
+- [x] Verificar no Chrome navegação, retorno e pausa da partida.
+- [x] Inspecionar o layout em viewport móvel emulado.
+- [ ] Homologar toque e legibilidade em dispositivo móvel real.

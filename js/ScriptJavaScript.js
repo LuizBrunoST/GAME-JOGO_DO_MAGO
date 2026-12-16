@@ -296,7 +296,7 @@ var questionmark = new Element({
 });
 
 questionmark.add_event_listener( "click" , function() {
-    toast.makeToast("Tente derrotar todos os inimigos!");
+    GameShell.openManual();
 });
 
 /* </Info display> */
