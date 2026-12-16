@@ -1069,6 +1069,36 @@ function draw_forest_background(offsetX) {
     ctx.restore();
 }
 
+/* <Forest bricks: visual-only 32px tiles, collision map unchanged> */
+function draw_forest_brick(ctx, x, y, size, topExposed, seed) {
+    var unit = size / 8;
+    ctx.fillStyle = "#493c34";
+    ctx.fillRect(x, y, size, size);
+    // Earth bands, stones and subtle variations: stable per tile.
+    ctx.fillStyle = seed % 3 === 0 ? "#665143" : "#59473b";
+    ctx.fillRect(x + unit, y + unit * 2, unit * 5, unit * 2);
+    ctx.fillStyle = "#786253";
+    ctx.fillRect(x + unit * (seed % 4), y + unit * 5, unit * 3, unit);
+    ctx.fillStyle = "#322f30";
+    ctx.fillRect(x + unit * 5, y + unit * 4, unit * 2, unit);
+    ctx.fillRect(x + unit * 2, y + unit * 7, unit * 2, unit);
+    if (topExposed) {
+        ctx.fillStyle = "#243c2d";
+        ctx.fillRect(x, y, size, unit * 2);
+        ctx.fillStyle = "#438451";
+        ctx.fillRect(x, y, size, unit);
+        ctx.fillStyle = "#69ae65";
+        ctx.fillRect(x + unit * (seed % 3), y, unit * 2, unit);
+        ctx.fillRect(x + unit * 5, y, unit, unit);
+        ctx.fillStyle = "#326744";
+        ctx.fillRect(x + unit * 2, y + unit, unit, unit * 2);
+        ctx.fillRect(x + unit * 6, y + unit, unit, unit * (seed % 2 + 1));
+    } else {
+        ctx.fillStyle = "#3c4235";
+        ctx.fillRect(x, y, size, unit);
+    }
+}
+
 /* <Map class> */
 
 
@@ -1117,6 +1147,15 @@ function Map() {
             for(var x in this.data.background[y]) {
                 var tile_id = this.data.background[y][x];
                 if(this.enemy_tile == tile_id) tile_id = 0;
+                // Forest terrain only; interactive tile IDs keep their legacy appearance.
+                if(level === 1 && tile_id == 1) {
+                    var above = y > 0 ? this.data.background[y-1][x] : "0";
+                    var exposed = above != 1;
+                    draw_forest_brick(ctx, x*this.tile_size+this.offset.x,
+                        y*this.tile_size+this.offset.y, this.tile_size,
+                        exposed, Number(x)*17 + Number(y)*31);
+                    continue;
+                }
                 var mirror_tile = tile_id < 0;
                 var tile = this.data.tiles[Math.abs(tile_id)][0];
                 if(mirror_tile) tile = this.mirror_tile(tile);
