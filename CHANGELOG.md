@@ -7,6 +7,11 @@ Todas as alterações verificadas devem ser registradas aqui por versão. Padrã
 - Branch de desenvolvimento `develop` para preservar a `master`.
 - Documentação inicial de roadmap, changelog e checklist.
 
+### Cenário
+- Adicionado fundo de floresta em Pixel Art desenhado por Canvas, com três camadas de relevo e árvores com parallax na fase 1.
+- Mapa original, colisões e posições preservados. A fase 2 mantém o fundo legado.
+- Renderização ainda precisa de teste visual no navegador.
+
 ### Corrigido
 - A derrota agora é acionada quando a vida chega a zero (`health <= 0`).
 
