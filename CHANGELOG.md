@@ -7,6 +7,12 @@ Todas as alterações verificadas devem ser registradas aqui por versão. Padrã
 - Branch de desenvolvimento `develop` para preservar a `master`.
 - Documentação inicial de roadmap, changelog e checklist.
 
+### Integração da nova folha de sprites
+- Carregamento de `img/Folha de Sprites de Magos Pixel Art.png` na primeira fase.
+- Mapeamento das poses pelo índice original, preservando os ciclos existentes e fallback para o sprite legado.
+- Remoção do fundo preto por transparência em canvas auxiliar.
+- Pendente: homologação visual das coordenadas e enquadramento de cada pose no navegador.
+
 ### Correção das animações do mago
 - Revertido o desenho procedural que ocultava as poses originais na fase 1.
 - Restaurado `Mage.draw()` com `this.blit()` e spritesheet original para todas as fases.
