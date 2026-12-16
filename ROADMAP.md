@@ -4,6 +4,7 @@
 Aventura 2D em Pixel Art, com história, exploração e progressão de fases. Preservar e evoluir o jogo original em HTML5 Canvas e JavaScript vanilla.
 
 ## v26.12.16 — Fundação (em andamento)
+- [x] Aplicar primeira camada de fundo Pixel Art à fase 1 sem alterar o mapa original (teste visual pendente).
 - [ ] Auditar carregamento, renderização, animações, controles e colisões.
 - [ ] Reproduzir o jogo original em navegador e registrar defeitos.
 - [ ] Corrigir defeitos críticos sem alterar a identidade do jogo.
