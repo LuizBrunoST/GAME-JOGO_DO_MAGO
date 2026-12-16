@@ -104,3 +104,13 @@
   .hud-health::before,.hud-mana::before { display: none; }
   .hud-coin::after { display: none; }
 }
+
+/* Preserve live numeric coin text while replacing its decorative icon. */
+.hud-coin {
+  width: 66px !important;
+  padding-left: 34px;
+  font: bold 15px/32px monospace !important;
+  text-align: center !important;
+}
+.hud-coin::before { position: absolute; left: 2px; top: 0; }
+.hud-coin::after { display: none !important; }
