@@ -161,6 +161,15 @@ var setup = () => {
     mage.set_cycle(data.mage.idle);
     add_event_listeners();
     coin_ref = create_coin_counter();
+    // HUD 2.0: styling only; existing counters, shop and help keep their handlers.
+    coin_ref.div.classList.add("hud-coin");
+    questionmark.div.classList.add("hud-help");
+    health_container.div.classList.add("hud-health");
+    mana_container.div.classList.add("hud-mana");
+    coin_ref.div.setAttribute("title", "Moedas e loja");
+    questionmark.div.setAttribute("title", "Ajuda");
+    coin_ref.div.setAttribute("role", "button");
+    questionmark.div.setAttribute("role", "button");
     
     mana_container.show();
     health_container.show();
@@ -1257,6 +1266,9 @@ function Minimap(map, colors) {
     mini.style.backgroundPosition = "-160px -128px",
     mini.style.backgroundSize = "256px 256px",
     mini.style.left = x; mini.style.top = y;
+    mini.classList.add("hud-map-toggle");
+    mini.setAttribute("title", "Abrir ou fechar minimapa");
+    mini.setAttribute("role", "button");
     
     var canvas = document.createElement("canvas");
     var ctx = canvas.getContext("2d");
@@ -1270,6 +1282,7 @@ function Minimap(map, colors) {
     canvas.style.position = "absolute";
     canvas.style.left = mx;
     canvas.style.top = my;
+    canvas.classList.add("hud-map-panel");
     
     mini.addEventListener("click", function(e) {
         if(canvas.parentNode != document.body)
