@@ -114,3 +114,10 @@
 }
 .hud-coin::before { position: absolute; left: 2px; top: 0; }
 .hud-coin::after { display: none !important; }
+
+/* Numeric values remain legible as permanent capacity increases. */
+.hud-health::before{content:"❤️ VIDA " attr(data-value)}
+.hud-mana::before{content:"💎 MAGIA " attr(data-value)}
+@media(max-width:480px){
+  .hud-health::before,.hud-mana::before{display:block;font-size:9px;letter-spacing:0}
+}

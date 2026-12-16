@@ -55,3 +55,14 @@
 - [x] Conferir derrota no navegador e testes automatizados de combate e sprites.
 - [ ] Homologar uma partida completa sem posicionamento de teste.
 - [ ] Homologar controles e minimapa em dispositivo móvel real.
+
+## Salvamento completo e Loja 2.0 v26.12.16.4
+- [x] Auditar persistência, loja e estado do motor.
+- [x] Implementar saves v2, migração v1, validação e recuperação de posição.
+- [x] Implementar compras persistentes, limites, preços e proteção contra cliques rápidos.
+- [x] Adaptar HUD para capacidades variáveis.
+- [x] Testar regras, progressão e reconstrução das entidades automaticamente.
+- [x] Testar no Chrome compras, movimento, coleta, combate, recarga e minimapa com dados de teste.
+- [x] Testar no Chrome derrota, reinício, quatro transições de conclusão e recuperação de saves.
+- [ ] Homologar uma partida completa sem posicionamento de teste.
+- [ ] Homologar controles e loja em dispositivo móvel real.

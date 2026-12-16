@@ -275,10 +275,7 @@ var create_coin_counter = function() {
     div.show();
     
     div.add_event_listener( "click" , function() {
-        shop_container.fade_in();
-        shop_container.appendChild(shop_exit);
-        shop_exit.show();
-        pause();
+        GameShell.shop();
     });
     
     return div;
@@ -363,7 +360,8 @@ health_container.appendChild(health_right);
 
 
 
-var set_mana = function(value /* 0-8 */) {
+var set_mana = function(value) {
+    value = Math.ceil(8*value/GameShell.limits().mana);
     if(value === 0) {
         mana_left.div.style.backgroundPosition = "-96px -320px";
         mana_right.div.style.backgroundPosition = "-352px -320px";
@@ -412,7 +410,8 @@ var set_mana = function(value /* 0-8 */) {
 };
 
 
-var set_health = function(value /* 0-8 */) {
+var set_health = function(value) {
+    value = Math.ceil(8*value/GameShell.limits().health);
     if(value === 0) {
         health_left.div.style.backgroundPosition = "-96px -352px";
         health_right.div.style.backgroundPosition = "-352px -352px";
@@ -462,6 +461,9 @@ var set_health = function(value /* 0-8 */) {
 
 var update_stats = function() {
     set_mana(mana); set_health(health);
+    var limits=GameShell.limits();
+    mana_container.div.dataset.value=mana+"/"+limits.mana;
+    health_container.div.dataset.value=health+"/"+limits.health;
     if(health <= 0) {
         health = 0;
         GameShell.defeat();
@@ -476,200 +478,7 @@ var update_stats = function() {
 
 /* <Shop> */
 
-var prices = {
-    hp: 10, mp: 1
-};
-
-
-
-function ScrollSelector(width, height, values, callback) {
-    var container = new Element({
-        scrollSnapType: "y mandatory",
-        overflowX: "hidden", overflowY: "scroll",
-        width: width+"px", height: height+"px",
-        borderRadius: "10px"
-    });
-    
-    var tabs = [];
-    for(var i = 0; i < values.length; i++) {
-        var value = values[i];
-        var tab = new Element({
-            width: width+"px", height: height/2+"px",
-            background: "white", color: "black",
-            lineHeight: height/2+7+"px", textAlign: "center",
-            overflow: "hidden", scrollSnapAlign: "center"
-        });
-        tab.text = value;
-        tab.div.setAttribute("value", value);
-        container.appendChild(tab);
-        tabs.push(tab);
-        
-        if(i === 0) tab.div.style.borderTop = height/4+"px solid white";
-        if(i === values.length-1) tab.div.style.borderBottom = height/4+"px solid white";
-    }
-    
-    container.add_event_listener("scroll", function() {
-        var s = container.div.scrollTop;
-        var i = s/(height/2);
-        if(i % 1 === 0) {
-            container.value = values[i];
-            for(var j in tabs) tabs[j].div.style.fontWeight = "lighter";
-            tabs[i].div.style.fontWeight = "bolder";
-            callback(container.value);
-        }
-    });
-    
-    
-    container.value = values[0];
-    for(var j in tabs) tabs[j].div.style.fontWeight = "lighter";
-    tabs[0].div.style.fontWeight = "bolder";
-            
-    container.tabs = tabs;
-    
-    return container;
-}
-
-
-
-
-
-var shop_exit = new Element({
-    width: "30px", height: "30px",
-    position: "absolute", right: "10px",
-    top: "10px", background: "red",
-    color: "#fff", borderRadius: "5px"
-});
-shop_exit.text = "<svg width='30px' height='30px'><path"+
-" d='M7 7 l16 16 M23 7 L7 23' stroke='white' stroke-width"+
-"='5'></path></svg>";
-
-shop_exit.add_event_listener( "click" , function() {
-    shop_exit.remove();
-    shop_container.fade_out();
-    resume();
-});
-
-
-var shop_container = new Element({
-    width: "180px",
-    height: "150px",
-    background: "rgba(255,255,255,0.5)",
-    borderRadius: "20px", position: "fixed",
-    left: "50%", top: "50%",
-    transform: "translate(-50%, -50%)"
-});
-
-var shop_mana_container = new Element({
-    height: "50px",
-    width: "110px",
-    position: "fixed",
-    left: "20px", top: "20px",
-});
-
-var shop_health_container = new Element({
-    height: "50px",
-    width: "110px",
-    position: "fixed",
-    left: "20px", top: "80px",
-});
-
-var mana_selector = new ScrollSelector(50, 50, [1,2,3,4,5], function(v) {
-    mana_selector.remove();
-    shop_mana_container.appendChild(shop_mana_potion);
-    shop_mana_potion.text = v;
-    shop_mana_coin.text = v*prices.mp;
-});
-
-var shop_mana_potion = new Element({
-    width: "50px", height: "50px",
-    left: "0", position: "absolute", top: "0",
-    backgroundImage: "url("+link+")",
-    backgroundSize: "800px 800px",
-    backgroundPosition: "0 -500px",
-    lineHeight: "72px", color: "#000",
-    textAlign: "center", fontWeight: "bolder"
-}); shop_mana_potion.text = 1;
-shop_mana_potion.add_event_listener( "click" , function() {
-    shop_mana_potion.remove();
-    shop_mana_container.appendChild(mana_selector);
-});
-
-var shop_mana_coin = new Element({
-    width: "50px", height: "50px",
-    left: "60px", position: "absolute", top: "0",
-    backgroundImage: "url("+link+")",
-    backgroundSize: "800px 800px",
-    backgroundPosition: "0 -400px",
-    lineHeight: "57px", color: "#000",
-    textAlign: "center", fontWeight: "bolder"
-}); shop_mana_coin.text = 1*prices.mp;
-shop_mana_coin.add_event_listener( "click" , function() {
-    if(coin_counter >= parseInt(shop_mana_coin.text) &&
-    mana <= 8-parseInt(shop_mana_potion.text)) {
-        coin_counter -= parseInt(shop_mana_coin.text);
-        mana += parseInt(shop_mana_potion.text);
-        update_stats();
-        coin_ref.text = coin_counter;
-    }
-});
-
-
-shop_mana_container.appendChild(shop_mana_potion);
-shop_mana_container.appendChild(shop_mana_coin);
-
-
-
-
-var health_selector = new ScrollSelector(50, 50, [1,2,3], function(v) {
-    health_selector.remove();
-    shop_health_container.appendChild(shop_health_potion);
-    shop_health_potion.text = v;
-    shop_health_coin.text = v*prices.hp;
-});
-
-var shop_health_potion = new Element({
-    width: "50px", height: "50px",
-    left: "0", position: "absolute", top: "0",
-    backgroundImage: "url("+link+")",
-    backgroundSize: "800px 800px",
-    backgroundPosition: "0 -550px",
-    lineHeight: "72px", color: "#000",
-    textAlign: "center", fontWeight: "bolder"
-}); shop_health_potion.text = 1;
-shop_health_potion.add_event_listener( "click" , function() {
-    shop_health_potion.remove();
-    shop_health_container.appendChild(health_selector);
-});
-
-var shop_health_coin = new Element({
-    width: "50px", height: "50px",
-    left: "60px", position: "absolute", top: "0",
-    backgroundImage: "url("+link+")",
-    backgroundSize: "800px 800px",
-    backgroundPosition: "0 -400px",
-    lineHeight: "57px", color: "#000",
-    textAlign: "center", fontWeight: "bolder"
-}); shop_health_coin.text = 1*prices.hp;
-shop_health_coin.add_event_listener( "click" , function() {
-    if(coin_counter >= parseInt(shop_health_coin.text) &&
-    health <= 8-parseInt(shop_health_potion.text)) {
-        coin_counter -= parseInt(shop_health_coin.text);
-        health += parseInt(shop_health_potion.text);
-        update_stats();
-        coin_ref.text = coin_counter;
-    }
-});
-
-
-shop_health_container.appendChild(shop_health_potion);
-shop_health_container.appendChild(shop_health_coin);
-
-
-shop_container.appendChild(shop_mana_container);
-shop_container.appendChild(shop_health_container);
-shop_container.appendChild(shop_exit);
-
-
+// Shop interface and purchase rules are provided by game-shell.js and game-rules.js.
 
 /* </Shop> */
 
@@ -958,6 +767,7 @@ function Mage(scale) {
             };
             setTimeout(reload, cooldown);
             var bullet = new MageBullet(this.pos, this.mirror);
+            bullet.damage = GameShell.limits().damage;
             mage_bullets.push(bullet);
         }
     };
@@ -2049,7 +1859,9 @@ var spawn_coins = function(k) {
             i++;
             x = Math.floor(Math.random()*map.data.background[0].length);
             y = Math.floor(Math.random()*map.data.background.length);
-        } while(i < 1e3 && map.data.solid_tiles.includes(parseInt(map.get_tile(x,y))));
+        } while(i < 1e3 && (map.data.solid_tiles.includes(parseInt(map.get_tile(x,y))) ||
+                    coins.some(coin=>coin.pos.x===x && coin.pos.y===y)));
+        if(coins.some(coin=>coin.pos.x===x && coin.pos.y===y)) continue;
         var coin = new Coin(x,y);
         coin.set_cycle(data.coin.idle, 150+Math.floor(Math.random()*50));
         map.data.foreground[coin.id] = coin;
@@ -2317,7 +2129,7 @@ var handle_bullet_collision = function() {
         for(var j in coins) {
             if(coins[j].pos.x === ix && coins[j].pos.y === iy) {
                 coin_ref.text = ++coin_counter;
-            GameShell.sound('coin');
+                GameShell.sound('coin');
                 delete map.data.foreground[coins[j].id];
                 delete coins[j].interval;
                 delete coins[j];
@@ -2331,10 +2143,13 @@ var handle_bullet_collision = function() {
             var e = enemies[j];
             var e_pos = get_index(e.pos);
             if((ix==e_pos[0]) && (iy==e_pos[1])) {
+                // Enemies take one damage. Upgraded shots carry remaining damage
+                // through additional enemies, while the base shot stops on hit.
+                m.damage = (m.damage || 1) - 1;
                 delete map.data.foreground[enemies[j].id];
                 delete enemies[j].interval;
-                delete enemies[j];
                 enemies.splice(j,1);
+                if(m.damage > 0) return;
                 
                 delete m.interval;
                 delete map.data.foreground[m.id];

@@ -2,6 +2,14 @@
 
 Todas as alterações verificadas devem ser registradas aqui por versão. Padrão: vAA.MM.DD; usar sufixo .N para revisões no mesmo dia.
 
+## [v26.12.16.4] — Salvamento completo e Loja 2.0
+
+- Salvamento periódico e por eventos com posição, direção, recursos e entidades da fase.
+- Restauração segura, migração de saves v1 e proteção contra gravações de abas desatualizadas.
+- Loja responsiva com consumíveis e melhorias permanentes de vitalidade, energia e poder.
+- HUD com capacidades variáveis e documentação do formato v2.
+- Testes de regras, restauração e homologação automatizada no Chrome.
+
 ## [v26.12.16.3] — Expedições e progresso
 
 - Adicionados menu inicial, seleção de fases, pausa, configurações e créditos.

@@ -62,3 +62,17 @@ assert.equal(combat.enemies.length,0);
 assert.equal(combat.mage_bullets.length,0);
 assert.equal(Object.keys(combat.map.data.foreground).length,0);
 console.log('Existing contact damage and projectile defeat checks passed.');
+
+combat.enemies.push(
+  {pos:{x:1,y:1},id:10,interval:{}},
+  {pos:{x:1,y:1},id:11,interval:{}}
+);
+combat.mage_bullets.push({pos:{x:1,y:1},id:12,damage:2,interval:{}});
+combat.map.data.foreground={10:{},11:{},12:{}};
+combat.handle_bullet_collision();
+assert.equal(combat.enemies.length,1);
+assert.equal(combat.mage_bullets[0].damage,1);
+combat.handle_bullet_collision();
+assert.equal(combat.enemies.length,0);
+assert.equal(combat.mage_bullets.length,0);
+console.log('Dano adicional de Poder Mágico verificado.');
