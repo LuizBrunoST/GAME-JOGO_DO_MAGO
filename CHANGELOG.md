@@ -7,8 +7,14 @@ Todas as alterações verificadas devem ser registradas aqui por versão. Padrã
 - Branch de desenvolvimento `develop` para preservar a `master`.
 - Documentação inicial de roadmap, changelog e checklist.
 
+### Correção das animações do mago
+- Revertido o desenho procedural que ocultava as poses originais na fase 1.
+- Restaurado `Mage.draw()` com `this.blit()` e spritesheet original para todas as fases.
+- Auditoria estática: ciclos `idle`, `walk`, `jump`, `fall`, `fast_fall`, `wall` e `shoot` permanecem configurados.
+- Teste de execução no navegador pendente.
+
 ### Mago 2.0
-- Visual procedural em Pixel Art para o mago na fase 1: manto roxo, barba, cajado e cristal azul.
+- Tentativa de visual procedural em Pixel Art para o mago na fase 1 (revertida por não preservar todas as poses).
 - Pequena variação de caminhada e efeito de conjuração, mantendo física e colisões originais.
 - Spritesheet completo e animações refinadas continuam pendentes; teste visual no navegador pendente.
 
