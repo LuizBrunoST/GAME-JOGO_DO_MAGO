@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<base href="../">
+<title>Galeria dos inimigos</title>
+<style>
+body{background:#202630;color:#eee;font:16px system-ui;margin:24px}
+canvas{display:block;background:#303b49;max-width:100%;image-rendering:pixelated}
+button{padding:8px;margin:4px}
+</style>
+<h1>Galeria dos inimigos</h1>
+<p>Quadros originais e patrulha animada com o renderizador do jogo.</p>
+<button id="flip">Inverter direção</button><button id="pause">Pausar / continuar</button>
+<button id="fallback">Alternar sprite legado</button>
+<canvas id="poses" width="760" height="230"></canvas>
+<h2>Patrulha</h2>
+<canvas id="motion" width="760" height="180"></canvas>
+<script src="js/ScriptJavaScript.js"></script>
+<script>
+var flip=false, stop=false, legacy=false, clock=0;
+var legacyImage=new Image(); legacyImage.src=link;
+document.getElementById('flip').onclick=()=>flip=!flip;
+document.getElementById('pause').onclick=()=>stop=!stop;
+document.getElementById('fallback').onclick=()=>legacy=!legacy;
+window.onload=function(){
+  var a=document.getElementById('poses').getContext('2d');
+  var b=document.getElementById('motion').getContext('2d');
+  var names=['Brasa','Morcego','Duende','Espectro'];
+  function draw(){
+    if(!enemyFantasyReady){requestAnimationFrame(draw);return;}
+    a.clearRect(0,0,760,230);b.clearRect(0,0,760,180);
+    names.forEach((name,k)=>{
+      var x=95+k*190;
+      a.fillStyle='#eee';a.fillText(name,x-24,20);
+      for(var p=0;p<4;p++){
+        var px=x-66+p*44;
+        ctx=a;ctx.save();ctx.translate(px,86);ctx.scale(1.3,1.3);
+        if(flip)ctx.scale(-1,1);
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(enemyFantasyImage,p*32,k*32,32,32,-14,-16,28,28);
+        ctx.restore();
+      }
+      ctx=b;
+      var px=x-55+((clock/12)%110);
+      var sprite={species:k,mirror:flip,active_data:data.tiles[data.enemy[k][Math.floor(clock/300)%2]]};
+      b.fillStyle='#eee';b.fillText(name,x-24,22);
+      b.save();b.translate(px,103);b.scale(2,2);
+      if(legacy){
+        var d=sprite.active_data;
+        if(flip)b.scale(-1,1);
+        if(legacyImage.complete && legacyImage.naturalWidth)b.drawImage(legacyImage,d[0],d[1],d[2],d[3],-12,-12,24,24);
+      } else draw_fantasy_enemy(sprite,0,0);
+      b.restore();
+    });
+    if(!stop)clock+=16;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+};
+</script>
+</html>

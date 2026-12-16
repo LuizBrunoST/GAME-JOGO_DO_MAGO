@@ -2,6 +2,14 @@
 
 Todas as alterações verificadas devem ser registradas aqui por versão. Padrão: vAA.MM.DD; usar sufixo .N para revisões no mesmo dia.
 
+## [v26.12.16.2] — Inimigos em pixel art
+
+- Criadas quatro criaturas originais em RGBA, com quadros de repouso e patrulha.
+- A renderização usa a folha local de 128 × 128 com fallback para o sprite legado.
+- Preservados tamanho, geração, movimento, dano por contato e remoção por projétil.
+- Adicionadas galeria visual, geração reproduzível da arte e verificações automatizadas.
+- Verificados no Chrome a galeria, o jogo e o contato com inimigos. Os ciclos do mago continuam disponíveis na galeria.
+
 ## [v26.12.16.1] — Correção dos sprites
 
 - Substituído o recorte em grade por limites medidos na folha de 1254 × 1254.

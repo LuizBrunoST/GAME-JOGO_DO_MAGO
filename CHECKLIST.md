@@ -33,3 +33,13 @@
 - [x] Conferir quadros individuais, ciclos e espelhamento na galeria do Chrome.
 - [x] Testar caminhada, salto e ataque no jogo no Chrome.
 - [ ] Homologar uma partida completa, incluindo parede, queda rápida e transição de fase.
+
+
+## Inimigos v26.12.16.2
+- [x] Auditar geração, movimento, colisões, dano e remoção.
+- [x] Criar folha RGBA original com quatro criaturas.
+- [x] Inspecionar quadros e patrulha no Chrome.
+- [x] Verificar patrulha e contato no jogo no Chrome.
+- [x] Executar testes automatizados de renderização, espelhamento, fallback, contato e derrota por projétil.
+- [x] Conferir a galeria do mago no Chrome.
+- [ ] Homologar partida completa e transições de fase.

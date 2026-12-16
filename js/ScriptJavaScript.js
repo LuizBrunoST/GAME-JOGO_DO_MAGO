@@ -975,6 +975,29 @@ Mage.prototype = Object.create(Sprite.prototype);
 
 /* <Enemy class> */
 
+// Original RGBA sheet. Each 32px cell is drawn at a fixed scale.
+var enemyFantasyImage = new Image();
+var enemyFantasyReady = false;
+enemyFantasyImage.onload = function() {
+    enemyFantasyReady = enemyFantasyImage.naturalWidth === 128 &&
+                        enemyFantasyImage.naturalHeight === 128;
+};
+enemyFantasyImage.onerror = function() { enemyFantasyReady = false; };
+enemyFantasyImage.src = "img/enemies-fantasy.png";
+
+function draw_fantasy_enemy(enemy,x,y) {
+    if(!enemyFantasyReady || !enemy.active_data) return false;
+    var first = data.tiles[data.enemy[enemy.species][0]];
+    var column = enemy.active_data === first ? 2 : 3;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(Math.round(x),Math.round(y));
+    if(enemy.mirror) ctx.scale(-1,1);
+    ctx.drawImage(enemyFantasyImage,column*32,enemy.species*32,32,32,-14,-16,28,28);
+    ctx.restore();
+    return true;
+}
+
 function Enemy(x,y) {
     Sprite.call(this);
     this.size = 24;
@@ -983,6 +1006,7 @@ function Enemy(x,y) {
     
     this.mirror = false;
     var color = Math.floor(4*Math.random());
+    this.species = color;
     
     this.create = function() {
         this.id = get_id();
@@ -1005,7 +1029,8 @@ function Enemy(x,y) {
     this.draw = function(x,y) {
         // var x = this.pos.x + map.offset.x;
         // var y = this.pos.y + map.offset.y;
-        this.blit(x-this.size/2, y-this.size/2, this.mirror);
+        if(!draw_fantasy_enemy(this,x,y))
+            this.blit(x-this.size/2, y-this.size/2, this.mirror);
     };
     
     
