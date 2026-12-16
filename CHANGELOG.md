@@ -7,8 +7,14 @@ Todas as alterações verificadas devem ser registradas aqui por versão. Padrã
 - Branch de desenvolvimento `develop` para preservar a `master`.
 - Documentação inicial de roadmap, changelog e checklist.
 
+### Corrigido
+- A derrota agora é acionada quando a vida chega a zero (`health <= 0`).
+
+### Verificado
+- O evento `keyup` já libera a tecla de pulo; não foi necessário alterar esse trecho.
+
 ### Em análise
 - Motor HTML5 Canvas, sprites, mapa, minimapa, combate, loja e controles.
 
 ### Não realizado
-- Nenhuma correção de jogabilidade ou validação de execução foi concluída nesta etapa.
+- Correção aplicada ao código, ainda sem validação de execução no navegador.
